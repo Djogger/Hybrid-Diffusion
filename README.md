@@ -52,6 +52,102 @@
 
 ---
 
+## **Запуск веб-сервиса**
+
+### 1. Подготовка переменных окружения
+Перед запуском сгенерируйте файл `.env` через `init_env.py` в корне репозитория.
+
+```bash
+pip install uv
+uv run python init_env.py
+```
+
+Пример содержимого файла:
+
+```env
+JWT_SECRET=<случайная_строка_от_32_символов>
+STUDENT_HASH='<argon2_хеш_пароля_студента>'
+ADMIN_HASH='<argon2_хеш_пароля_админа>'
+
+WEIGHTS_PATH=api/model/weights/dit_mnist.pth
+TEXT_BANK_WEIGHTS=api/model/weights/text_bank.pt
+```
+
+### 2. Запуск сервиса
+
+### 2.1 Контейнеризация
+
+Выполните следующую команду, чтобы собрать и запустить контейнеры приложения и базы данных:
+
+```bash
+docker compose up -d --build
+```
+
+Для остановки контейнеров используйте команду:
+
+```bash
+docker compose down
+```
+
+### 2.2 Локальный запуск
+
+Если контейнеризация по каким-либо причинам не подходит, то сервис подготовлен к работе на локальной системе машины. 
+
+Зайдите в директорию проекта (Hybrid-Diffusion) и выполните следующие команды в терминале:
+
+```bash
+uv sync --no-install-project
+uv run --env-file .env fastapi dev api/main.py
+```
+
+### 3. Документация и веб-интерфейс
+
+После запуска сервиса веб-интерфейс доступен по ссылке: `http://localhost:8000/`.
+
+Интерактивная документация Swagger доступна по ссылке: `http://localhost:8000/docs`.
+
+### 4. Примеры запросов к сервису
+
+Проверка статуса сервиса (GET /health):
+
+```bash
+curl -X 'GET' \
+  'http://localhost:8000/health' \
+  -H 'accept: application/json'
+```
+
+Получение JWT-токена (POST /token):
+
+```bash
+curl -X 'POST' \
+  'http://localhost:8000/token' \
+  -H 'accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{"username": "student", "password": "********"}'
+```
+
+Генерация изображения цифры (POST /forward):
+
+```bash
+curl -X 'POST' \
+  'http://localhost:8000/forward' \
+  -H 'accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -H 'Authorization: Bearer <ваш_access_token>' \
+  -d '{"digit": 4}'
+```
+
+Просмотр истории генераций (GET /history):
+
+```bash
+curl -X 'GET' \
+  'http://localhost:8000/history' \
+  -H 'accept: application/json' \
+  -H 'Authorization: Bearer <ваш_access_token>'
+```
+
+---
+
 ## **Литературный обзор**
 
 Статья: "Состязательно-диффузионная дистилляция (Adversarial Diffusion Distillation)" 
