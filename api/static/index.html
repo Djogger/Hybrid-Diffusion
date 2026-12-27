@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiT MNIST</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <!-- Авторизация -->
+  <main id="auth-screen" class="center-wrap">
+    <div class="card auth-card">
+      <div class="brand">DiT MNIST Generator</div>
+      <p class="muted">Войдите в систему для доступа к модели и экспериментам</p>
+
+      <form id="login-form">
+        <label for="username">Логин</label>
+        <input type="text" id="username" placeholder="Имя пользователя" required />
+
+        <label for="password">Пароль</label>
+        <input type="password" id="password" placeholder="Введите пароль" required />
+
+        <button type="submit" class="btn-primary">Войти</button>
+      </form>
+
+      <div id="login-status" class="status err"></div>
+    </div>
+  </main>
+
+  <!-- Рабочая панель -->
+  <main id="workspace-screen" class="workspace workspace-layout hidden">
+
+    <!-- Левая колонка: профиль, статус, генерация и админка -->
+    <div class="main-col">
+      <!-- Верхняя панель профиля -->
+      <header class="topbar card">
+        <div>
+          <span class="brand-small">DiT MNIST</span>
+          <span id="role-badge" class="badge"></span>
+        </div>
+        <button id="logout-btn" class="btn-ghost">Выйти</button>
+      </header>
+
+      <!-- Сервисные действия (GET /info, GET /health) -->
+      <section class="card">
+        <h3>Состояние сервиса</h3>
+        <div class="btn-group">
+          <button id="btn-health" class="btn-secondary">Проверить статус сервиса</button>
+          <button id="btn-info" class="btn-secondary">Описание модели</button>
+        </div>
+        <pre id="service-output" class="output hidden"></pre>
+      </section>
+
+      <!-- Генерация числа (POST /forward) -->
+      <section class="card">
+        <h3>Генерация изображения</h3>
+        <form id="forward-form" class="inline-form">
+          <input type="number" id="digit-input" min="0" max="9" value="4" required />
+          <button type="submit" class="btn-primary">Сгенерировать</button>
+        </form>
+        <div id="forward-result" class="preview-box hidden">
+          <img id="digit-preview" alt="Сгенерированная цифра" />
+        </div>
+        <div id="forward-status" class="status"></div>
+      </section>
+
+      <!-- Действие admin (DELETE /history) -->
+      <section id="admin-section" class="card admin-card hidden">
+        <h3>Управление историей (admin)</h3>
+        <p class="muted">Безвозвратное удаление записей об экспериментах</p>
+        <button id="btn-clear-history" class="btn-danger">Очистить историю</button>
+        <div id="history-status" class="status"></div>
+      </section>
+    </div>
+
+    <!-- Получение истории запросов (GET /history) -->
+    <aside class="card history-col">
+      <div class="history-header">
+        <h3>История генераций</h3>
+        <button id="load-history-btn" type="button" class="btn-secondary">Обновить</button>
+      </div>
+
+      <div id="history-progress-wrap" class="history-progress-wrap hidden">
+        <div id="history-progress-bar" class="history-progress-bar"></div>
+      </div>
+
+      <div id="history-list"></div>
+    </aside>
+
+  </main>
+
+  <script src="/app.js"></script>
+  
+</body>
+</html>
