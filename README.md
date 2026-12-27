@@ -66,12 +66,15 @@ uv run python init_env.py
 
 ```env
 JWT_SECRET=<случайная_строка_от_32_символов>
-STUDENT_HASH='<argon2_хеш_пароля_студента>'
-ADMIN_HASH='<argon2_хеш_пароля_админа>'
 
 WEIGHTS_PATH=api/model/weights/dit_mnist.pth
 TEXT_BANK_WEIGHTS=api/model/weights/text_bank.pt
+
+STUDENT_HASH='<argon2_хеш_пароля_студента>'
+ADMIN_HASH='<argon2_хеш_пароля_админа>'
 ```
+
+После генерации `.env` через `init_env.py` в терминал выведутся логины и пароли УЗ — обязательно сохраните их.
 
 ### 2. Запуск сервиса
 
