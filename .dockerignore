@@ -1,0 +1,12 @@
+.env
+.venv
+.pytest_cache
+*.db
+*.md
+code
+media
+tests
+./api.egg-info
+./student_api.egg-info
+**/__pycache__
+*.pyc

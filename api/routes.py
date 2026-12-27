@@ -1,14 +1,18 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 
-from . import schemas, team
+from . import schemas, services
 from .auth import current_user, issue_token, require_admin
 
 router = APIRouter()
 login_error = {"model": schemas.Error, "description": "Ошибка входа или JWT"}
 unavailable = {"model": schemas.Error, "description": "Функция команды не подключена"}
 
+def get_model(request: Request):
+    return request.app.state.model, request.app.state.device
+
+ModelDep = Annotated[tuple, Depends(get_model)]
 
 @router.get("/info", summary="Что делает сервис")
 def info() -> schemas.Info:
@@ -32,26 +36,14 @@ def me(user: Annotated[schemas.User, Depends(current_user)]) -> schemas.User:
 
 
 @router.post("/forward", summary="Запросить рисунок цифры", responses={503: unavailable})
-def forward(data: schemas.Digit) -> schemas.Image:
-    return schemas.Image(image_base64=team.generate(data.digit))
+def forward(data: schemas.Digit, user: Annotated[schemas.User, Depends(current_user)], model: ModelDep) -> schemas.Image:
+    net, _ = model
+    return schemas.Image(image_base64=services.generate(data.digit, user, net))
 
 
-@router.post(
-    "/experiments",
-    summary="Запустить эксперимент по диапазону эпох (нужен JWT)",
-    status_code=201,
-    dependencies=[Depends(current_user)],
-    responses={
-        401: login_error,
-        503: unavailable,
-        400: {"model": schemas.Error, "description": "Порядок эпох"},
-    },
-)
-def experiment(data: schemas.Epochs) -> schemas.Experiment:
-    if data.start_epoch > data.end_epoch:
-        raise HTTPException(400, "Начальная эпоха больше конечной")
-    number = team.start_experiment(data.start_epoch, data.end_epoch)
-    return schemas.Experiment(id=number)
+@router.get("/history", summary="Запросить историю генераций", responses={401: login_error})
+def get_history(user: Annotated[schemas.User, Depends(current_user)]):
+    return services.get_history(user)
 
 
 @router.delete(
@@ -66,7 +58,7 @@ def experiment(data: schemas.Epochs) -> schemas.Experiment:
     },
 )
 def delete_history() -> schemas.Deleted:
-    count = team.clear_history()
+    count = services.clear_history()
     if count == 0:
         raise HTTPException(404, "История уже пуста")
     return schemas.Deleted(deleted=count)

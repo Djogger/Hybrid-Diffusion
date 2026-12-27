@@ -1,14 +1,12 @@
 import os
+import jwt
 from time import time
 from typing import Annotated
-
-import jwt
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import ValidationError
-
 from .schemas import Login, Token, User
 
 bearer = HTTPBearer(bearerFormat="JWT", auto_error=False)

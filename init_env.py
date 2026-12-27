@@ -19,6 +19,9 @@ def main() -> None:
             file.write(f"{user.upper()}_HASH='{hasher.hash(password)}'\n")
             print(f"{user}  {password}")
 
+        file.write("\nWEIGHTS_PATH=api/model/weights/dit_mnist.pth\n")
+        file.write("TEXT_BANK_WEIGHTS=api/model/weights/text_bank.pt\n")
+
 
 if __name__ == "__main__":
     main()

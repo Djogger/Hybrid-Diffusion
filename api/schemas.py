@@ -38,11 +38,6 @@ class Image(BaseModel):
     image_base64: str = Field(description="Изображение PNG в виде строки Base64")
 
 
-class Epochs(Input):
-    start_epoch: int = Field(ge=1, examples=[1])
-    end_epoch: int = Field(ge=1, examples=[5])
-
-
 class Experiment(BaseModel):
     id: int
 
